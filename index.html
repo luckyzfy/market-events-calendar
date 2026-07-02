@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Market Events Calendar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Portfolio lens: VOO, QQQ, SOXL, MU, IBM, NOK</p>
+          <h1>Market Events Calendar</h1>
+        </div>
+        <div class="top-actions" aria-label="Calendar navigation">
+          <button class="icon-button" id="prevMonth" title="Previous month" aria-label="Previous month">&lsaquo;</button>
+          <label class="month-picker">
+            <span class="sr-only">Month</span>
+            <select id="monthSelect"></select>
+          </label>
+          <label class="year-picker">
+            <span class="sr-only">Year</span>
+            <input id="yearInput" type="number" min="2024" max="2032" step="1" />
+          </label>
+          <button class="icon-button" id="nextMonth" title="Next month" aria-label="Next month">&rsaquo;</button>
+          <button class="text-button" id="todayButton">Today</button>
+        </div>
+      </header>
+
+      <section class="risk-strip" aria-label="Market pulse">
+        <div class="pulse-visual" aria-hidden="true">
+          <canvas id="pulseCanvas" width="420" height="80"></canvas>
+        </div>
+        <div class="pulse-copy">
+          <span id="monthRiskLabel">July 2026</span>
+          <strong id="monthRiskCount">0 high-impact events</strong>
+          <p id="monthRiskText">Inflation, Fed, earnings, and expiry dates are layered onto the month.</p>
+        </div>
+        <div class="pulse-stat">
+          <span>Next 14 days</span>
+          <strong id="nextWindowCount">0</strong>
+        </div>
+      </section>
+
+      <main class="layout">
+        <aside class="sidebar">
+          <section class="panel">
+            <h2>Filters</h2>
+            <div id="categoryFilters" class="filter-list"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Add Company</h2>
+            <form id="companyForm" class="stack">
+              <label>
+                Ticker
+                <input name="ticker" placeholder="AMD" autocomplete="off" required />
+              </label>
+              <label>
+                Company
+                <input name="name" placeholder="Advanced Micro Devices" autocomplete="off" required />
+              </label>
+              <label>
+                Next earnings date
+                <input name="date" type="date" required />
+              </label>
+              <label>
+                AI demand signal
+                <select name="lens">
+                  <option value="cloud">Cloud or AI capex</option>
+                  <option value="semis">Semiconductor cycle</option>
+                  <option value="memory">Memory and storage</option>
+                  <option value="software">Enterprise software</option>
+                  <option value="networking">Networking and telco</option>
+                </select>
+              </label>
+              <label class="check-row">
+                <input name="quarterly" type="checkbox" checked />
+                Add four quarterly reminders
+              </label>
+              <button class="primary-button" type="submit">Add Earnings</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>Add Event</h2>
+            <form id="eventForm" class="stack">
+              <label>
+                Title
+                <input name="title" placeholder="CPI nowcast review" autocomplete="off" required />
+              </label>
+              <label>
+                Date
+                <input name="date" type="date" required />
+              </label>
+              <label>
+                Category
+                <select name="category"></select>
+              </label>
+              <label>
+                Sentiment
+                <select name="sentiment">
+                  <option value="neutral">Neutral</option>
+                  <option value="positive">Positive</option>
+                  <option value="negative">Negative</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </label>
+              <label>
+                Result or takeaway
+                <textarea name="takeaway" rows="3" placeholder="Core inflation cooled; energy still a swing factor."></textarea>
+              </label>
+              <button class="primary-button" type="submit">Add Event</button>
+            </form>
+          </section>
+        </aside>
+
+        <section class="calendar-panel" aria-label="Month calendar">
+          <div class="calendar-head">
+            <div>
+              <p class="eyebrow">Monthly view</p>
+              <h2 id="calendarTitle">July 2026</h2>
+            </div>
+            <label class="search-box">
+              <span class="sr-only">Search events</span>
+              <input id="searchInput" type="search" placeholder="Search events, ticker, category" />
+            </label>
+          </div>
+          <div class="weekday-row" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <aside class="details-panel">
+          <section class="panel selected-day">
+            <div class="details-heading">
+              <div>
+                <p class="eyebrow">Selected day</p>
+                <h2 id="selectedDateLabel">Select a day</h2>
+              </div>
+              <span id="selectedCount" class="count-pill">0</span>
+            </div>
+            <div id="selectedEvents" class="event-detail-list"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Watchlist</h2>
+            <div id="watchlist" class="watchlist"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Sources</h2>
+            <div class="source-list">
+              <a href="https://www.bls.gov/schedule/news_release/cpi.htm" target="_blank" rel="noreferrer">BLS CPI schedule</a>
+              <a href="https://www.bls.gov/schedule/news_release/ppi.htm" target="_blank" rel="noreferrer">BLS PPI schedule</a>
+              <a href="https://www.bls.gov/schedule/news_release/empsit.htm" target="_blank" rel="noreferrer">BLS jobs schedule</a>
+              <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA GDP and PCE schedule</a>
+              <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Federal Reserve FOMC calendar</a>
+            </div>
+          </section>
+
+          <section class="panel quiet">
+            <p>Research organizer only. Dates, especially earnings, should be checked against official company investor-relations pages before trading.</p>
+            <button class="text-button danger" id="resetButton">Reset Local Data</button>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

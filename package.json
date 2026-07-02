@@ -1,0 +1,9 @@
+{
+  "name": "market-events-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone financial events calendar for market-moving macro, Fed, earnings, and technical dates.",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
