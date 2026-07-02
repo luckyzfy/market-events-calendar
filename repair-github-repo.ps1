@@ -2,6 +2,11 @@ $ErrorActionPreference = "Stop"
 
 $RepoName = "market-events-calendar"
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RepoDirForGit = $RepoDir.Replace("\", "/")
+
+function Invoke-SafeGit {
+  git -c safe.directory="$RepoDirForGit" @args
+}
 
 Set-Location $RepoDir
 
@@ -17,16 +22,16 @@ Write-Host "Using GitHub account: $Owner"
 Write-Host "Target repo: $FullRepo"
 
 Write-Host "Trusting this local repo folder for Git..."
-git config --global --add safe.directory $RepoDir
+git config --global --add safe.directory $RepoDirForGit
 
 Write-Host "Preparing local branch..."
-git branch -M main
+Invoke-SafeGit branch -M main
 
 Write-Host "Committing local changes, if any..."
-git add .
-$changes = git status --porcelain
+Invoke-SafeGit add .
+$changes = Invoke-SafeGit status --porcelain
 if ($changes) {
-  git commit -m "Prepare public deployment"
+  Invoke-SafeGit commit -m "Prepare public deployment"
 } else {
   Write-Host "No local changes to commit."
 }
@@ -47,11 +52,11 @@ if ($repoExists) {
 }
 
 Write-Host "Connecting local repo to GitHub..."
-git remote remove origin 2>$null
-git remote add origin "$RepoUrl.git"
+Invoke-SafeGit remote remove origin 2>$null
+Invoke-SafeGit remote add origin "$RepoUrl.git"
 
 Write-Host "Pushing code..."
-git push -u origin main
+Invoke-SafeGit push -u origin main
 
 Write-Host "Making sure repo is public..."
 gh repo edit $FullRepo --visibility public --accept-visibility-change-consequences --description "Market Catalyst Calendar for trading-relevant macro, Fed, earnings, and technical/mechanics dates."
