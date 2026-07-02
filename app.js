@@ -2,7 +2,7 @@ const categories = {
   economics: { label: "Inflation & Economic Data", short: "Economics" },
   fed: { label: "Federal Reserve", short: "Fed" },
   earnings: { label: "Earnings", short: "Earnings" },
-  mechanical: { label: "Mechanical / Technical", short: "Mechanical" },
+  mechanical: { label: "Market Structure Dates", short: "Market Structure" },
   geopolitics: { label: "Geopolitics & War Risk", short: "Geopolitics" }
 };
 
@@ -23,6 +23,34 @@ const defaultCompanies = [
   { ticker: "INTC", name: "Intel", lens: "Foundry progress, PC/server demand, AI chips" },
   { ticker: "NVDA", name: "NVIDIA", lens: "Data center revenue, hyperscaler demand, supply" },
   { ticker: "NOK", name: "Nokia", lens: "Telecom capex, network equipment demand" }
+];
+
+const companyDirectory = [
+  ...defaultCompanies,
+  { ticker: "AMD", name: "Advanced Micro Devices", lens: "AI GPUs, server CPU share, data center demand", nextEarnings: "2026-08-04" },
+  { ticker: "AVGO", name: "Broadcom", lens: "AI networking, custom silicon, VMware cash flow", nextEarnings: "2026-09-03" },
+  { ticker: "TSM", name: "Taiwan Semiconductor", lens: "AI accelerator foundry demand, leading-edge capacity", nextEarnings: "2026-07-16" },
+  { ticker: "ASML", name: "ASML", lens: "EUV demand, foundry capex, memory capex recovery", nextEarnings: "2026-07-15" },
+  { ticker: "ARM", name: "Arm Holdings", lens: "AI edge licensing, data center CPU adoption", nextEarnings: "2026-08-05" },
+  { ticker: "AAPL", name: "Apple", lens: "Device demand, services, AI upgrade cycle", nextEarnings: "2026-07-30" },
+  { ticker: "TSLA", name: "Tesla", lens: "EV demand, autonomy, energy storage margin", nextEarnings: "2026-07-22" },
+  { ticker: "DELL", name: "Dell Technologies", lens: "AI server orders, enterprise refresh cycle", nextEarnings: "2026-08-27" },
+  { ticker: "SMCI", name: "Super Micro Computer", lens: "AI server demand, margin, supply chain execution", nextEarnings: "2026-08-04" },
+  { ticker: "PLTR", name: "Palantir", lens: "Commercial AI platform adoption, government growth", nextEarnings: "2026-08-03" },
+  { ticker: "CRM", name: "Salesforce", lens: "Enterprise software demand, AI agent monetization", nextEarnings: "2026-08-26" },
+  { ticker: "ADBE", name: "Adobe", lens: "Creative AI adoption, enterprise software demand", nextEarnings: "2026-09-10" }
+];
+
+const eventTemplates = [
+  { key: "cpi", label: "Next CPI inflation report", category: "economics", match: ["CPI -"], sentiment: "neutral", title: "CPI note", impact: "high" },
+  { key: "ppi", label: "Next PPI producer inflation report", category: "economics", match: ["PPI -"], sentiment: "neutral", title: "PPI note", impact: "high" },
+  { key: "jobs", label: "Next jobs report", category: "economics", match: ["Employment Situation"], sentiment: "neutral", title: "Jobs report note", impact: "high" },
+  { key: "pce", label: "Next GDP / PCE update", category: "economics", match: ["GDP", "Personal Income/Outlays"], sentiment: "neutral", title: "GDP / PCE note", impact: "high" },
+  { key: "fomc", label: "Next Fed decision", category: "fed", match: ["FOMC decision"], sentiment: "neutral", title: "Fed decision note", impact: "high" },
+  { key: "minutes", label: "Next Fed minutes", category: "fed", match: ["FOMC minutes"], sentiment: "neutral", title: "Fed minutes note", impact: "medium" },
+  { key: "monthly-options", label: "Next monthly options expiration", category: "mechanical", match: ["Monthly options expiration"], sentiment: "mixed", title: "Options expiration note", impact: "medium" },
+  { key: "triple-witching", label: "Next triple witching", category: "mechanical", match: ["Triple witching"], sentiment: "mixed", title: "Triple witching note", impact: "high" },
+  { key: "geopolitics", label: "Geopolitics / war-risk note", category: "geopolitics", match: [], sentiment: "negative", title: "Geopolitics risk note", impact: "medium" }
 ];
 
 const seedEvents = [
@@ -544,6 +572,11 @@ const els = {
   selectedEvents: document.querySelector("#selectedEvents"),
   companyForm: document.querySelector("#companyForm"),
   eventForm: document.querySelector("#eventForm"),
+  eventTemplate: document.querySelector('#eventForm select[name="template"]'),
+  eventDate: document.querySelector('#eventForm input[name="date"]'),
+  companySuggestions: document.querySelector("#companySuggestions"),
+  companyLookupNote: document.querySelector("#companyLookupNote"),
+  eventLookupNote: document.querySelector("#eventLookupNote"),
   watchlist: document.querySelector("#watchlist"),
   monthRiskLabel: document.querySelector("#monthRiskLabel"),
   monthRiskCount: document.querySelector("#monthRiskCount"),
@@ -575,14 +608,22 @@ function init() {
     });
     const label = document.createElement("span");
     label.className = "filter-name";
-    label.innerHTML = `<span><span class="sentiment-dot category-${key}"></span>${category.short}</span><span data-filter-count="${key}">0</span>`;
+    label.innerHTML = `<span><span class="category-swatch category-${key}"></span>${category.short}</span><span data-filter-count="${key}">0</span>`;
     row.append(input, label);
     els.categoryFilters.appendChild(row);
+  });
 
+  companyDirectory.forEach((company) => {
     const option = document.createElement("option");
-    option.value = key;
-    option.textContent = category.label;
-    els.eventForm.category.appendChild(option);
+    option.value = `${company.ticker} - ${company.name}`;
+    els.companySuggestions.appendChild(option);
+  });
+
+  eventTemplates.forEach((template) => {
+    const option = document.createElement("option");
+    option.value = template.key;
+    option.textContent = template.label;
+    els.eventTemplate.appendChild(option);
   });
 
   els.prevMonth.addEventListener("click", () => shiftMonth(-1));
@@ -883,70 +924,72 @@ function drawPulse(events) {
 function handleCompanySubmit(event) {
   event.preventDefault();
   const form = new FormData(els.companyForm);
-  const ticker = cleanTicker(form.get("ticker"));
-  const name = String(form.get("name")).trim();
-  const date = String(form.get("date"));
-  const lens = String(form.get("lens"));
-  const quarterly = form.get("quarterly") === "on";
-  if (!ticker || !name || !date) return;
+  const query = String(form.get("query")).trim();
+  const company = resolveCompany(query);
+  if (!company) return;
 
   const companies = loadCustomCompanies();
-  if (!companies.some((company) => company.ticker === ticker)) {
-    companies.push({ ticker, name, lens: labelForLens(lens) });
+  const allCompanies = [...defaultCompanies, ...companies];
+  if (!allCompanies.some((item) => item.ticker === company.ticker)) {
+    companies.push({ ticker: company.ticker, name: company.name, lens: company.lens });
     saveCustomCompanies(companies);
   }
 
   const customEvents = loadCustomEvents();
-  const reminders = quarterly ? [0, 3, 6, 9] : [0];
+  const firstDate = company.nextEarnings || nextSeedEarningsDate(company.ticker) || estimateNextEarningsDate();
+  const reminders = [0, 3, 6, 9];
   reminders.forEach((offset, index) => {
-    const reminderDate = addMonthsISO(date, offset);
+    const reminderDate = addMonthsISO(firstDate, offset);
+    const duplicate = customEvents.some((item) => item.date === reminderDate && item.tickers?.includes(company.ticker));
+    if (duplicate) return;
     customEvents.push({
-      id: `user-earnings-${ticker}-${Date.now()}-${index}`,
+      id: `user-earnings-${company.ticker}-${Date.now()}-${index}`,
       date: reminderDate,
-      title: `${ticker} earnings reminder`,
+      title: `${company.ticker} earnings reminder`,
       category: "earnings",
-      time: "TBA",
+      time: "Estimated / TBA",
       impact: "medium",
       sentiment: "neutral",
       status: "estimate",
       estimate: true,
-      tickers: [ticker],
-      summary: `${name} earnings reminder. Update the date when investor relations confirms it.`,
-      takeaways: [`AI demand lens: ${labelForLens(lens)}.`],
+      tickers: [company.ticker],
+      summary: `${company.name} earnings reminder. Date is estimated until investor relations confirms it.`,
+      takeaways: [`Demand lens: ${company.lens}.`],
       userCreated: true
     });
   });
   saveCustomEvents(customEvents);
-  selectedDate = date;
-  const parts = parseISO(date);
+  selectedDate = firstDate;
+  const parts = parseISO(firstDate);
   current.year = parts.year;
   current.month = parts.month;
   els.companyForm.reset();
   setDefaultFormDates();
+  els.companyLookupNote.textContent = `${company.ticker} added. Next estimated earnings: ${formatLongDate(firstDate)}.`;
   render();
 }
 
 function handleEventSubmit(event) {
   event.preventDefault();
   const form = new FormData(els.eventForm);
-  const title = String(form.get("title")).trim();
-  const date = String(form.get("date"));
-  const category = String(form.get("category"));
-  const sentiment = String(form.get("sentiment"));
+  const template = eventTemplates.find((item) => item.key === String(form.get("template"))) || eventTemplates[0];
+  const dateOverride = String(form.get("date"));
+  const matchedEvent = dateOverride ? null : findNextTemplateEvent(template);
+  const date = dateOverride || matchedEvent?.date || selectedDate || toISO(current.year, current.month, 1);
+  const sentiment = String(form.get("sentiment")) || template.sentiment;
   const takeaway = String(form.get("takeaway")).trim();
-  if (!title || !date || !category) return;
 
   const customEvents = loadCustomEvents();
   customEvents.push({
     id: `user-event-${Date.now()}`,
     date,
-    title,
-    category,
-    time: "Custom",
-    impact: "medium",
+    title: matchedEvent ? `${matchedEvent.title} - note` : template.title,
+    category: template.category,
+    time: matchedEvent?.time || "Custom",
+    impact: template.impact,
     sentiment,
     status: takeaway ? "result" : "scheduled",
-    summary: takeaway || "Custom event.",
+    summary: takeaway || matchedEvent?.summary || `${template.label} reminder.`,
     takeaways: takeaway ? [takeaway] : [],
     userCreated: true
   });
@@ -957,6 +1000,7 @@ function handleEventSubmit(event) {
   current.month = parts.month;
   els.eventForm.reset();
   setDefaultFormDates();
+  els.eventLookupNote.textContent = `Added to ${formatLongDate(date)}.`;
   render();
 }
 
@@ -1064,6 +1108,60 @@ function compactTitle(event) {
   return event.title.replace("Employment Situation", "Jobs").replace("Personal Income/Outlays", "PCE");
 }
 
+function resolveCompany(query) {
+  const normalized = String(query).trim().toLowerCase();
+  if (!normalized) return null;
+  const ticker = cleanTicker(normalized.split(" - ")[0]);
+  const company = companyDirectory.find((item) =>
+    item.ticker.toLowerCase() === normalized ||
+    item.ticker === ticker ||
+    item.name.toLowerCase() === normalized ||
+    `${item.ticker} - ${item.name}`.toLowerCase() === normalized
+  );
+  if (company) return company;
+
+  const fallbackTicker = ticker || cleanTicker(query);
+  if (!fallbackTicker) return null;
+  return {
+    ticker: fallbackTicker,
+    name: fallbackTicker,
+    lens: "Manual watchlist item; verify company details and earnings date",
+    nextEarnings: estimateNextEarningsDate()
+  };
+}
+
+function findNextTemplateEvent(template) {
+  const today = getTodayParts();
+  const todayISO = toISO(today.year, today.month, today.day);
+  const candidates = [
+    ...seedEvents,
+    ...earningsSeeds,
+    ...mechanicalEventsForYear(current.year),
+    ...mechanicalEventsForYear(current.year + 1)
+  ].filter((event) => {
+    if (event.date < todayISO) return false;
+    if (event.category !== template.category) return false;
+    if (!template.match.length) return false;
+    return template.match.some((pattern) => event.title.includes(pattern));
+  });
+  return candidates.sort((a, b) => a.date.localeCompare(b.date))[0];
+}
+
+function nextSeedEarningsDate(ticker) {
+  const today = getTodayParts();
+  const todayISO = toISO(today.year, today.month, today.day);
+  return earningsSeeds
+    .filter((event) => event.tickers?.includes(ticker) && event.date >= todayISO)
+    .sort((a, b) => a.date.localeCompare(b.date))[0]?.date;
+}
+
+function estimateNextEarningsDate() {
+  const today = getTodayParts();
+  const date = new Date(today.year, today.month, today.day);
+  date.setDate(date.getDate() + 45);
+  return toISO(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
 function makeTag(text, dotClass) {
   const tag = document.createElement("span");
   tag.className = "tag";
@@ -1077,9 +1175,7 @@ function makeTag(text, dotClass) {
 }
 
 function setDefaultFormDates() {
-  const date = selectedDate || toISO(current.year, current.month, 1);
-  els.companyForm.date.value = date;
-  els.eventForm.date.value = date;
+  els.eventDate.value = "";
 }
 
 function loadCustomEvents() {

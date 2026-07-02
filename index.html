@@ -35,7 +35,7 @@
         <div class="pulse-copy">
           <span id="monthRiskLabel">July 2026</span>
           <strong id="monthRiskCount">0 high-impact events</strong>
-          <p id="monthRiskText">Inflation, Fed, earnings, and expiry dates are layered onto the month.</p>
+          <p id="monthRiskText">Inflation, Fed, earnings, and market-structure dates are layered onto the month.</p>
         </div>
         <div class="pulse-stat">
           <span>Next 14 days</span>
@@ -54,32 +54,12 @@
             <h2>Add Company</h2>
             <form id="companyForm" class="stack">
               <label>
-                Ticker
-                <input name="ticker" placeholder="AMD" autocomplete="off" required />
+                Ticker or company
+                <input name="query" list="companySuggestions" placeholder="AMD or Advanced Micro Devices" autocomplete="off" required />
               </label>
-              <label>
-                Company
-                <input name="name" placeholder="Advanced Micro Devices" autocomplete="off" required />
-              </label>
-              <label>
-                Next earnings date
-                <input name="date" type="date" required />
-              </label>
-              <label>
-                AI demand signal
-                <select name="lens">
-                  <option value="cloud">Cloud or AI capex</option>
-                  <option value="semis">Semiconductor cycle</option>
-                  <option value="memory">Memory and storage</option>
-                  <option value="software">Enterprise software</option>
-                  <option value="networking">Networking and telco</option>
-                </select>
-              </label>
-              <label class="check-row">
-                <input name="quarterly" type="checkbox" checked />
-                Add four quarterly reminders
-              </label>
-              <button class="primary-button" type="submit">Add Earnings</button>
+              <datalist id="companySuggestions"></datalist>
+              <p class="form-note" id="companyLookupNote">Adds the company to the watchlist and drops the next estimated earnings window onto the calendar.</p>
+              <button class="primary-button" type="submit">Add Company</button>
             </form>
           </section>
 
@@ -87,18 +67,14 @@
             <h2>Add Event</h2>
             <form id="eventForm" class="stack">
               <label>
-                Title
-                <input name="title" placeholder="CPI nowcast review" autocomplete="off" required />
+                Event type
+                <select name="template"></select>
               </label>
-              <label>
-                Date
-                <input name="date" type="date" required />
+              <label class="optional-date">
+                Optional date override
+                <input name="date" type="date" />
               </label>
-              <label>
-                Category
-                <select name="category"></select>
-              </label>
-              <label>
+              <label class="sentiment-field">
                 Sentiment
                 <select name="sentiment">
                   <option value="neutral">Neutral</option>
@@ -108,10 +84,11 @@
                 </select>
               </label>
               <label>
-                Result or takeaway
+                Note or result
                 <textarea name="takeaway" rows="3" placeholder="Core inflation cooled; energy still a swing factor."></textarea>
               </label>
-              <button class="primary-button" type="submit">Add Event</button>
+              <p class="form-note" id="eventLookupNote">Choose an event type and the calendar will use the next matching scheduled date.</p>
+              <button class="primary-button" type="submit">Add Event Note</button>
             </form>
           </section>
         </aside>

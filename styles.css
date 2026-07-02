@@ -7,11 +7,18 @@
   --muted: #687064;
   --line: #d9dfd2;
   --green: #287b57;
+  --green-soft: #e5f4eb;
   --red: #b0413e;
+  --red-soft: #fde8e7;
   --amber: #a66a1f;
+  --amber-soft: #fff1d6;
   --blue: #275c9d;
+  --blue-soft: #e7f0fb;
   --violet: #7150a8;
+  --violet-soft: #efe9fb;
   --teal: #1f7473;
+  --teal-soft: #e1f3f1;
+  --gray-soft: #edf0ea;
   --shadow: 0 16px 40px rgba(25, 31, 20, 0.08);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -391,6 +398,74 @@ textarea:focus {
   background: var(--red);
 }
 
+.event-pill.category-economics {
+  background: var(--blue-soft);
+  border-color: rgba(39, 92, 157, 0.28);
+}
+
+.event-pill.category-fed {
+  background: var(--violet-soft);
+  border-color: rgba(113, 80, 168, 0.28);
+}
+
+.event-pill.category-earnings {
+  background: var(--green-soft);
+  border-color: rgba(40, 123, 87, 0.28);
+}
+
+.event-pill.category-mechanical {
+  background: var(--amber-soft);
+  border-color: rgba(166, 106, 31, 0.3);
+}
+
+.event-pill.category-geopolitics {
+  background: var(--red-soft);
+  border-color: rgba(176, 65, 62, 0.3);
+}
+
+.category-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.68);
+}
+
+.category-swatch.category-economics {
+  background: var(--blue);
+}
+
+.category-swatch.category-fed {
+  background: var(--violet);
+}
+
+.category-swatch.category-earnings {
+  background: var(--green);
+}
+
+.category-swatch.category-mechanical {
+  background: var(--amber);
+}
+
+.category-swatch.category-geopolitics {
+  background: var(--red);
+}
+
+.sentiment-positive {
+  background: var(--green);
+}
+
+.sentiment-negative {
+  background: var(--red);
+}
+
+.sentiment-neutral {
+  background: #7b8377;
+}
+
+.sentiment-mixed {
+  background: var(--amber);
+}
+
 .more-pill {
   color: var(--muted);
   font-size: 12px;
@@ -414,11 +489,22 @@ label {
   font-weight: 700;
 }
 
+.form-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .check-row,
 .filter-row {
   grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
   color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  background: #fff;
 }
 
 .check-row input,
@@ -484,6 +570,29 @@ label {
   padding: 3px 8px;
   font-size: 12px;
   font-weight: 760;
+}
+
+.tag:has(.sentiment-positive) {
+  background: var(--green-soft);
+  border-color: rgba(40, 123, 87, 0.35);
+  color: #19583d;
+}
+
+.tag:has(.sentiment-negative) {
+  background: var(--red-soft);
+  border-color: rgba(176, 65, 62, 0.35);
+  color: #84302e;
+}
+
+.tag:has(.sentiment-neutral) {
+  background: var(--gray-soft);
+  color: #4f574d;
+}
+
+.tag:has(.sentiment-mixed) {
+  background: var(--amber-soft);
+  border-color: rgba(166, 106, 31, 0.35);
+  color: #734914;
 }
 
 .detail-card p {

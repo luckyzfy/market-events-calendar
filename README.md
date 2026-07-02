@@ -7,7 +7,7 @@ A standalone financial events calendar for tracking market-moving dates around a
 - Inflation and economic data: CPI, PPI, jobs, GDP, PCE
 - Federal Reserve meetings and minutes
 - Earnings windows for AI, cloud, memory, semiconductor, and networking names
-- Mechanical market dates: monthly options expiration, triple witching, S&P rebalance windows, Nasdaq-100 annual reconstitution
+- Market structure dates: monthly options expiration, triple witching, S&P rebalance windows, Nasdaq-100 annual reconstitution
 - Custom companies and events saved in browser storage
 - Sentiment and key-takeaway notes for past or custom events
 
