@@ -45,7 +45,7 @@ if ($repoExists) {
 }
 
 Write-Host "Making sure the repo is public..."
-gh repo edit $FullRepo --visibility public --accept-visibility-change-consequences --description "Market Signal Calendar for trading-relevant macro, Fed, earnings, and market-structure dates." --homepage $PagesUrl
+gh repo edit $FullRepo --visibility public --accept-visibility-change-consequences --description "Market Events Calendar for trading-relevant macro, Fed, earnings, and technical/mechanics dates." --homepage $PagesUrl
 
 Write-Host "Configuring GitHub Pages..."
 $pagesExists = $false

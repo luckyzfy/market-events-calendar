@@ -1,8 +1,8 @@
 {
-  "name": "market-signal-calendar",
+  "name": "market-events-calendar",
   "version": "1.0.0",
   "private": true,
-  "description": "Standalone market signal calendar for macro, Fed, earnings, and market-structure dates.",
+  "description": "Standalone market events calendar for macro, Fed, earnings, and technical/mechanics dates.",
   "scripts": {
     "start": "npx serve ."
   }

@@ -2,7 +2,7 @@ const categories = {
   economics: { label: "Inflation & Economic Data", short: "Economics" },
   fed: { label: "Federal Reserve", short: "Fed" },
   earnings: { label: "Earnings", short: "Earnings" },
-  mechanical: { label: "Market Structure Dates", short: "Market Structure" },
+  mechanical: { label: "Technical / Mechanics Dates", short: "Technical / Mechanics" },
   geopolitics: { label: "Geopolitics & War Risk", short: "Geopolitics" }
 };
 
