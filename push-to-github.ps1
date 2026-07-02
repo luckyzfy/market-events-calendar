@@ -5,6 +5,7 @@ $Owner = "luckyzfy"
 $FullRepo = "$Owner/$RepoName"
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PagesUrl = "https://$Owner.github.io/$RepoName/"
+$PagesBodyPath = Join-Path $env:TEMP "market-calendar-pages.json"
 
 Set-Location $RepoDir
 
@@ -47,7 +48,10 @@ if ($repoExists) {
 Write-Host "Making sure the repo is public..."
 gh repo edit $FullRepo --visibility public --accept-visibility-change-consequences --description "Market Catalyst Calendar for trading-relevant macro, Fed, earnings, and technical/mechanics dates." --homepage $PagesUrl
 
-Write-Host "Configuring GitHub Pages..."
+Write-Host "Publishing static site to gh-pages branch..."
+git push -f origin main:gh-pages
+
+Write-Host "Configuring GitHub Pages from gh-pages branch..."
 $pagesExists = $false
 try {
   gh api "repos/$FullRepo/pages" *> $null
@@ -56,20 +60,28 @@ try {
   $pagesExists = $false
 }
 
+$pagesBody = @{
+  source = @{
+    branch = "gh-pages"
+    path = "/"
+  }
+} | ConvertTo-Json -Depth 4
+Set-Content -Path $PagesBodyPath -Value $pagesBody -Encoding UTF8
+
 if ($pagesExists) {
   try {
-    gh api --method PUT "repos/$FullRepo/pages" -f build_type=workflow *> $null
+    gh api --method PUT "repos/$FullRepo/pages" --input $PagesBodyPath *> $null
   } catch {
-    Write-Host "Pages already exists; continuing with the workflow deployment."
+    Write-Host "Pages already exists; continuing with the current Pages setting."
   }
 } else {
-  gh api --method POST "repos/$FullRepo/pages" -f build_type=workflow *> $null
+  gh api --method POST "repos/$FullRepo/pages" --input $PagesBodyPath *> $null
 }
 
-Write-Host "Starting the GitHub Pages deployment..."
-gh workflow run pages.yml --repo $FullRepo
+Write-Host "Checking GitHub Pages status..."
+gh api "repos/$FullRepo/pages"
 
 Write-Host ""
 Write-Host "Repo: https://github.com/$FullRepo"
 Write-Host "Site: $PagesUrl"
-Write-Host "The site can take a minute or two to appear after the workflow finishes."
+Write-Host "The site can take a minute or two to appear after GitHub publishes the gh-pages branch."
