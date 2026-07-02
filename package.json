@@ -1,8 +1,8 @@
 {
-  "name": "market-events-calendar",
+  "name": "market-catalyst-calendar",
   "version": "1.0.0",
   "private": true,
-  "description": "Standalone market events calendar for macro, Fed, earnings, and technical/mechanics dates.",
+  "description": "Standalone market catalyst calendar for macro, Fed, earnings, and technical/mechanics dates.",
   "scripts": {
     "start": "npx serve ."
   }
