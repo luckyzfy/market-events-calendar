@@ -21,11 +21,22 @@ npx serve .
 
 Then open the local URL shown by the server.
 
+## Deploy to Render
+
+Run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ".\deploy-to-render.ps1"
+```
+
+The script pushes the latest code to GitHub, makes the repo public for Render, and opens the Render deploy page. Approve the Blueprint deploy in Render.
+
 ## Files
 
 - `index.html` - app shell and forms
 - `styles.css` - responsive layout and visual design
 - `app.js` - event data, calendar rendering, filters, and local storage
+- `render.yaml` - Render Static Site blueprint
 
 ## Data Notes
 
