@@ -4,6 +4,7 @@ $RepoName = "market-events-calendar"
 $Owner = "luckyzfy"
 $FullRepo = "$Owner/$RepoName"
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$PagesUrl = "https://$Owner.github.io/$RepoName/"
 
 Set-Location $RepoDir
 
@@ -39,9 +40,36 @@ if ($repoExists) {
   git remote add origin "https://github.com/$FullRepo.git"
   git push -u origin main
 } else {
-  Write-Host "Creating private GitHub repo: $FullRepo"
-  gh repo create $FullRepo --private --source . --remote origin --push
+  Write-Host "Creating public GitHub repo: $FullRepo"
+  gh repo create $FullRepo --public --source . --remote origin --push
 }
 
+Write-Host "Making sure the repo is public..."
+gh repo edit $FullRepo --visibility public --accept-visibility-change-consequences --description "Market Signal Calendar for trading-relevant macro, Fed, earnings, and market-structure dates." --homepage $PagesUrl
+
+Write-Host "Configuring GitHub Pages..."
+$pagesExists = $false
+try {
+  gh api "repos/$FullRepo/pages" *> $null
+  $pagesExists = $true
+} catch {
+  $pagesExists = $false
+}
+
+if ($pagesExists) {
+  try {
+    gh api --method PUT "repos/$FullRepo/pages" -f build_type=workflow *> $null
+  } catch {
+    Write-Host "Pages already exists; continuing with the workflow deployment."
+  }
+} else {
+  gh api --method POST "repos/$FullRepo/pages" -f build_type=workflow *> $null
+}
+
+Write-Host "Starting the GitHub Pages deployment..."
+gh workflow run pages.yml --repo $FullRepo
+
 Write-Host ""
-Write-Host "Done: https://github.com/$FullRepo"
+Write-Host "Repo: https://github.com/$FullRepo"
+Write-Host "Site: $PagesUrl"
+Write-Host "The site can take a minute or two to appear after the workflow finishes."

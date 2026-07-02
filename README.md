@@ -1,4 +1,4 @@
-# Market Events Calendar
+# Market Signal Calendar
 
 A standalone financial events calendar for tracking market-moving dates around a VOO/QQQ/SOXL and tech/semiconductor portfolio.
 
