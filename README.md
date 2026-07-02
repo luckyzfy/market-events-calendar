@@ -31,6 +31,12 @@ powershell -ExecutionPolicy Bypass -File ".\deploy-to-render.ps1"
 
 The script pushes the latest code to GitHub, makes the repo public for Render, and opens the Render deploy page. Approve the Blueprint deploy in Render.
 
+After Render reports the site is live, verify it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ".\verify-site.ps1" -Url "https://market-catalyst-calendar.onrender.com"
+```
+
 ## Files
 
 - `index.html` - app shell and forms

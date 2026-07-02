@@ -5,6 +5,7 @@ $Owner = "luckyzfy"
 $FullRepo = "$Owner/$RepoName"
 $RepoUrl = "https://github.com/$FullRepo"
 $RenderDeployUrl = "https://render.com/deploy?repo=$RepoUrl"
+$ExpectedRenderUrl = "https://market-catalyst-calendar.onrender.com"
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 Set-Location $RepoDir
@@ -55,3 +56,5 @@ Start-Process $RenderDeployUrl
 
 Write-Host ""
 Write-Host "On Render, approve the Blueprint deploy. The service name should be market-catalyst-calendar."
+Write-Host "After Render says the deploy is live, verify it with:"
+Write-Host "powershell -ExecutionPolicy Bypass -File `"$RepoDir\\verify-site.ps1`" -Url `"$ExpectedRenderUrl`""
