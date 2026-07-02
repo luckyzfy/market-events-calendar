@@ -52,7 +52,10 @@ if ($repoExists) {
 }
 
 Write-Host "Connecting local repo to GitHub..."
-Invoke-SafeGit remote remove origin 2>$null
+$remotes = Invoke-SafeGit remote
+if ($remotes -contains "origin") {
+  Invoke-SafeGit remote remove origin
+}
 Invoke-SafeGit remote add origin "$RepoUrl.git"
 
 Write-Host "Pushing code..."
